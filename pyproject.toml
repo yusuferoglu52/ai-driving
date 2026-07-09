@@ -5,7 +5,15 @@ description = "RL agent that learns to drive in CarRacing-v2 (PPO vs SAC)"
 requires-python = ">=3.10,<3.12"
 dependencies = [
     "gymnasium[box2d]>=1.0,<2.0",
-    "stable-baselines3[extra]>=2.3,<3.0",
+    # Capped below 2.9: stable-baselines3>=2.9 requires torch>=2.8, which has no
+    # published CUDA 12.1 ("cu121") wheel yet. See tool.uv.sources below for why
+    # we pin torch to the cu121 index (this machine's driver reports CUDA 12.3,
+    # so cu121 is the newest compatible published wheel tag).
+    "stable-baselines3[extra]>=2.3,<2.9",
+    # Declared explicitly (even though stable-baselines3 also depends on it) so
+    # that `tool.uv.sources` below can redirect it to the CUDA-enabled index.
+    # `tool.uv.sources` only applies to direct project dependencies in uv.
+    "torch>=2.3,<2.6",
     "pyyaml>=6.0",
     "matplotlib>=3.8",
     "pandas>=2.2",
@@ -14,6 +22,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=8.0",
+    "editables>=0.5",
 ]
 
 [build-system]
@@ -22,3 +31,14 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ai_driving"]
+dev-mode-exact = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu121" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
