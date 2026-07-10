@@ -1,5 +1,5 @@
 # src/ai_driving/train.py
-"""Train a PPO or SAC agent on CarRacing-v2.
+"""Train a PPO or SAC agent on CarRacing-v3.
 
 Usage:
     uv run python -m ai_driving.train --algo ppo --config configs/ppo.yaml

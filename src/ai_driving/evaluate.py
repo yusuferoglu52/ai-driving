@@ -99,7 +99,7 @@ def plot_comparison(rows: list[dict], out_path: Path) -> None:
     fig, ax = plt.subplots()
     ax.bar(list(by_algo.keys()), [sum(v) / len(v) for v in by_algo.values()])
     ax.set_ylabel("Mean eval reward")
-    ax.set_title("PPO vs SAC on CarRacing-v2")
+    ax.set_title("PPO vs SAC on CarRacing-v3")
     fig.savefig(out_path)
     plt.close(fig)
 
