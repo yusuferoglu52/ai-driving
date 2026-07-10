@@ -43,8 +43,23 @@ def resolve_model_path(algo: str, models_dir: str) -> Path:
     )
 
 
+def load_model_for_inference(algo: str, models_dir: str):
+    """Load a checkpoint for pure inference (predict-only, never .learn() again).
+
+    Off-policy algorithms (SAC) normally reallocate their full replay buffer on
+    load, even though inference never touches it — at this project's buffer_size
+    (100_000, image observations) that's ~7.4GB for no reason, and doing that
+    while training runs are also live can exhaust system RAM. Overriding
+    buffer_size to a trivial value at load time avoids that allocation; it has
+    no effect on PPO (which has no replay buffer / no buffer_size).
+    """
+    return ALGOS[algo].load(
+        resolve_model_path(algo, models_dir), custom_objects={"buffer_size": 1}
+    )
+
+
 def evaluate_algo(algo: str, models_dir: str) -> list[dict]:
-    model = ALGOS[algo].load(resolve_model_path(algo, models_dir))
+    model = load_model_for_inference(algo, models_dir)
 
     rows = []
     for seed in EVAL_SEEDS:
@@ -64,7 +79,7 @@ def evaluate_algo(algo: str, models_dir: str) -> list[dict]:
 
 
 def record_best_rollout(algo: str, models_dir: str, video_dir: str) -> None:
-    model = ALGOS[algo].load(resolve_model_path(algo, models_dir))
+    model = load_model_for_inference(algo, models_dir)
 
     video_env = build_vec_env(n_envs=1, seed_offset=EVAL_SEEDS[0], render_mode="rgb_array")
     video_env = VecVideoRecorder(
