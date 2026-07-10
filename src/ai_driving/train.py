@@ -28,10 +28,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--models-dir", default="models")
     parser.add_argument("--runs-dir", default="runs")
     parser.add_argument("--total-timesteps", type=int, default=None)
+    parser.add_argument("--seed", type=int, default=0)
     return parser.parse_args()
 
 
-def build_model(algo: str, env, config: dict, tensorboard_log: str):
+def build_model(algo: str, env, config: dict, tensorboard_log: str, seed: int = 0):
     algo_cls = ALGOS[algo]
     model_kwargs = {k: v for k, v in config.items() if k not in NON_MODEL_KEYS}
     return algo_cls(
@@ -40,6 +41,7 @@ def build_model(algo: str, env, config: dict, tensorboard_log: str):
         verbose=1,
         tensorboard_log=tensorboard_log,
         device="cuda" if torch.cuda.is_available() else "cpu",
+        seed=seed,
         **model_kwargs,
     )
 
@@ -56,7 +58,9 @@ def main() -> None:
     train_env = build_vec_env(n_envs=n_envs, seed_offset=0)
     eval_env = build_vec_env(n_envs=1, seed_offset=10_000)
 
-    model = build_model(args.algo, train_env, config, tensorboard_log=args.runs_dir)
+    model = build_model(
+        args.algo, train_env, config, tensorboard_log=args.runs_dir, seed=args.seed
+    )
     callbacks = build_callbacks(
         eval_env=eval_env,
         algo=args.algo,
