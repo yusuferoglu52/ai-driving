@@ -11,10 +11,14 @@ FRAME_STACK = 4
 
 
 def make_env(seed: int, render_mode: str | None = None) -> gym.Env:
-    """Build a single wrapped, seeded CarRacing-v3 environment."""
+    """Build a single wrapped, seeded CarRacing-v3 environment.
+
+    No `ClipAction` wrapper: it reports an unbounded (-inf/inf) action space,
+    which fails Stable-Baselines3's requirement for finite action bounds.
+    SB3 already clips actions to the env's action_space before stepping it.
+    """
     env = gym.make("CarRacing-v3", continuous=True, render_mode=render_mode)
     env = gym.wrappers.GrayscaleObservation(env, keep_dim=True)
-    env = gym.wrappers.ClipAction(env)
     env = Monitor(env)
     env.reset(seed=seed)
     return env
