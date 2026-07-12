@@ -18,7 +18,7 @@ from stable_baselines3.common.vec_env import VecVideoRecorder
 from ai_driving.env import build_vec_env
 
 ALGOS = {"ppo": PPO, "sac": SAC}
-EVAL_SEEDS = [20_000, 20_001, 20_002, 20_003, 20_004]
+EVAL_SEEDS = list(range(20_000, 20_030))  # 30 held-out seeds, more stable mean than 5
 
 
 def parse_args() -> argparse.Namespace:
