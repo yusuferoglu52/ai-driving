@@ -1,5 +1,5 @@
 algo: ppo
-total_timesteps: 1000000
+total_timesteps: 5000000
 n_envs: 8
 learning_rate: 0.0003
 n_steps: 512

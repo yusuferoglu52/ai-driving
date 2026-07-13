@@ -13,6 +13,7 @@ def build_callbacks(
     eval_freq: int,
     eval_episodes: int,
     models_dir: str,
+    checkpoint_freq: int | None = None,
 ) -> CallbackList:
     eval_callback = EvalCallback(
         eval_env,
@@ -24,7 +25,7 @@ def build_callbacks(
         render=False,
     )
     checkpoint_callback = CheckpointCallback(
-        save_freq=eval_freq,
+        save_freq=checkpoint_freq or eval_freq,
         save_path=f"{models_dir}/{algo}/checkpoints",
         name_prefix=algo,
     )

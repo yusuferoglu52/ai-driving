@@ -97,12 +97,17 @@ def main() -> None:
         model = build_model(
             args.algo, train_env, config, tensorboard_log=args.runs_dir, seed=args.seed
         )
+    vec_eval_freq = max(config["eval_freq"] // n_envs, 1)
     callbacks = build_callbacks(
         eval_env=eval_env,
         algo=args.algo,
-        eval_freq=max(config["eval_freq"] // n_envs, 1),
+        eval_freq=vec_eval_freq,
         eval_episodes=config["eval_episodes"],
         models_dir=args.models_dir,
+        # Checkpoint 5x less often than eval: at long total_timesteps budgets,
+        # checkpointing on every eval tick accumulates checkpoints (each one a full
+        # model+optimizer snapshot, ~GB-scale for SAC) fast enough to exhaust disk.
+        checkpoint_freq=vec_eval_freq * 5,
     )
 
     model.learn(
