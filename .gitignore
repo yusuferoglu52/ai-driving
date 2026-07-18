@@ -6,3 +6,4 @@ videos/
 runs/
 results/
 .pytest_cache/
+.claude/
