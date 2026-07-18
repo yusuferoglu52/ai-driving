@@ -78,10 +78,10 @@ def evaluate_algo(algo: str, models_dir: str) -> list[dict]:
     return rows
 
 
-def record_best_rollout(algo: str, models_dir: str, video_dir: str) -> None:
+def record_rollout(algo: str, models_dir: str, video_dir: str, seed: int) -> None:
     model = load_model_for_inference(algo, models_dir)
 
-    video_env = build_vec_env(n_envs=1, seed_offset=EVAL_SEEDS[0], render_mode="rgb_array")
+    video_env = build_vec_env(n_envs=1, seed_offset=seed, render_mode="rgb_array")
     video_env = VecVideoRecorder(
         video_env,
         video_folder=video_dir,
@@ -139,8 +139,10 @@ def main() -> None:
 
     all_rows: list[dict] = []
     for algo in available_algos:
-        all_rows.extend(evaluate_algo(algo, args.models_dir))
-        record_best_rollout(algo, args.models_dir, args.video_dir)
+        algo_rows = evaluate_algo(algo, args.models_dir)
+        all_rows.extend(algo_rows)
+        best_row = max(algo_rows, key=lambda row: row["reward"])
+        record_rollout(algo, args.models_dir, args.video_dir, seed=best_row["seed"])
 
     write_csv(all_rows, out_dir / "eval_results.csv")
     plot_comparison(all_rows, out_dir / "comparison.png")
